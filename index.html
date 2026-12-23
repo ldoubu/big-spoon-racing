@@ -54,26 +54,7 @@
       </div>
     </section>
 
-    <section class="photo-feature" aria-label="NASCAR series photography">
-      <div class="photo-feature-heading">
-        <span class="section-kicker">ON TRACK</span>
-        <span class="photo-feature-note">NASCAR Xfinity / O'Reilly Series-era photography</span>
-      </div>
-      <div class="photo-feature-grid">
-        <a class="photo-tile photo-tile-wide" href="https://commons.wikimedia.org/wiki/File:Corey_Day_car,_2025_Phoenix_fall.jpg" target="_blank" rel="noopener">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/e/e2/Corey_Day_car%2C_2025_Phoenix_fall.jpg" alt="Corey Day's NASCAR Xfinity Series car at the 2025 Phoenix championship race" loading="lazy">
-          <span class="photo-tile-caption"><strong>THE NEXT GENERATION</strong><small>Corey Day • Phoenix • 2025</small></span>
-        </a>
-        <a class="photo-tile" href="https://commons.wikimedia.org/wiki/File:Daniel_Dye_car,_2025_Phoenix_fall.jpg" target="_blank" rel="noopener">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Daniel_Dye_car%2C_2025_Phoenix_fall.jpg" alt="Daniel Dye's NASCAR Xfinity Series car at the 2025 Phoenix championship race" loading="lazy">
-          <span class="photo-tile-caption"><strong>RACE DAY FOCUS</strong><small>Daniel Dye • Phoenix • 2025</small></span>
-        </a>
-        <a class="photo-tile" href="https://commons.wikimedia.org/wiki/File:Alex_Labb%C3%A9%E2%80%99s_08_NASCAR_Xfinity_Series_car_in_2023_at_Pocono.jpg" target="_blank" rel="noopener">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d8/Alex_Labb%C3%A9%E2%80%99s_08_NASCAR_Xfinity_Series_car_in_2023_at_Pocono.jpg" alt="Alex Labbé's number 08 NASCAR Xfinity Series car at Pocono" loading="lazy">
-          <span class="photo-tile-caption"><strong>AT THE LIMIT</strong><small>Alex Labbé • Pocono • 2023</small></span>
-        </a>
-      </div>
-    </section>
+
 
 
       <div class="kpi-grid">
@@ -184,11 +165,12 @@
 
     <!-- RACE RESULTS TAB -->
     <section id="tab-races" class="tab-panel">
-      <div class="card">
+      <div class="card race-results-card" id="race-results-card">
         <div class="card-header">
           <h2>Race Results</h2>
           <select id="race-select" class="select-control"></select>
         </div>
+        <div class="race-track-label"><span class="race-track-label-kicker">TRACK PROFILE</span><strong id="race-track-name">DAYTONA</strong><span class="race-track-label-note">STYLIZED CIRCUIT OUTLINE</span></div>
         <p id="race-meta-line" class="muted"></p>
         <div class="table-wrap">
           <table id="race-results-table">
@@ -285,15 +267,77 @@
         </div>
       </div>
     </section>
-    <div class="photo-credits">
-      <span>PHOTO CREDITS</span>
-      Corey Day and Daniel Dye photos: Nascar9919, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
-      Alex Labbé photo: Nygjoe13, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
-      Images link to their original Wikimedia Commons file pages. No NASCAR endorsement is implied.
-    </div>
-  </main>
+</main>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
+
+  <script>
+    (() => {
+      const select = document.getElementById("race-select");
+      const card = document.getElementById("race-results-card");
+      const title = document.getElementById("race-track-name");
+      if (!select || !card || !title) return;
+
+      // These are deliberately stylized track silhouettes used as low-opacity visual watermarks,
+      // not engineering-accurate track diagrams.
+      const trackPaths = {
+        "daytona": "M92 58 C130 24 250 22 303 48 C333 63 343 92 324 117 C299 148 135 150 91 121 C57 98 59 77 92 58 Z",
+        "indianapolis": "M83 49 C128 24 270 25 317 54 C348 75 343 112 310 132 C267 157 128 155 83 127 C49 105 50 72 83 49 Z",
+        "iowa": "M103 48 C144 25 254 29 292 55 C320 74 317 111 286 129 C248 151 145 150 105 125 C75 107 74 70 103 48 Z",
+        "mis": "M72 50 C123 17 277 20 327 54 C357 75 354 111 322 135 C270 169 121 164 72 128 C40 104 41 72 72 50 Z",
+        "bristol": "M132 41 C177 22 238 31 270 62 C300 91 286 124 251 141 C210 161 151 145 125 115 C101 88 104 59 132 41 Z",
+        "indy_road": "M74 58 L129 42 L165 59 L208 39 L255 53 L288 83 L272 105 L302 124 L274 144 L226 133 L199 153 L158 137 L123 153 L94 125 L113 99 L75 89 Z",
+        "talladega": "M62 58 C117 16 282 17 337 56 C373 83 365 119 329 145 C274 181 112 173 61 128 C25 97 30 77 62 58 Z",
+        "charlotte": "M77 55 C120 23 279 24 322 57 C354 82 347 117 314 139 C265 170 127 165 77 130 C43 105 45 78 77 55 Z",
+        "pocono": "M90 47 L291 39 L327 116 L113 145 Z",
+        "roval": "M73 57 C120 22 280 24 324 57 C353 79 350 116 317 139 C268 172 123 164 73 129 C43 108 43 79 73 57 Z M156 77 L188 66 L215 82 L231 104 L211 119 L179 110 L151 125 L133 104 Z",
+        "atlanta": "M75 54 C124 19 278 23 325 57 C357 81 350 118 315 140 C267 170 124 164 74 129 C43 106 44 78 75 54 Z",
+        "rockingham": "M94 43 C148 21 252 30 292 59 C324 83 314 119 279 139 C238 161 144 149 104 123 C72 102 67 62 94 43 Z",
+        "las_vegas": "M78 55 C126 22 276 23 323 57 C355 81 349 116 316 139 C265 170 126 164 77 129 C45 105 45 78 78 55 Z"
+      };
+
+      const names = {
+        "daytona": "Daytona",
+        "indianapolis": "Indianapolis",
+        "iowa": "Iowa",
+        "mis": "Michigan International Speedway",
+        "bristol": "Bristol",
+        "indy road": "Indianapolis Road Course",
+        "talladega": "Talladega",
+        "charlotte": "Charlotte",
+        "pocono - playoff": "Pocono",
+        "charlotte roval - playoff": "Charlotte Roval",
+        "atlanta - playoff": "Atlanta",
+        "rockingham - playoff": "Rockingham",
+        "las vegas - championship": "Las Vegas"
+      };
+
+      const aliases = {
+        "indy road": "indy_road",
+        "pocono - playoff": "pocono",
+        "charlotte roval - playoff": "roval",
+        "atlanta - playoff": "atlanta",
+        "rockingham - playoff": "rockingham",
+        "las vegas - championship": "las_vegas"
+      };
+
+      function updateTrackArt() {
+        const selected = String(select.value || "Daytona").trim();
+        const key = selected.toLowerCase();
+        const pathKey = aliases[key] || key.replace(/[^a-z0-9]+/g, "_");
+        const path = trackPaths[pathKey] || trackPaths.daytona;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 190"><path d="${path}" fill="none" stroke="#1d9bf0" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" opacity=".30"/><path d="${path}" fill="none" stroke="#ef3038" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".88"/><path d="${path}" fill="none" stroke="#eaf2fb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 8" opacity=".78"/></svg>`;
+        card.style.setProperty("--race-track-image", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+        title.textContent = names[key] || selected;
+      }
+
+      select.addEventListener("change", updateTrackArt);
+      const observer = new MutationObserver(updateTrackArt);
+      observer.observe(select, { childList: true });
+      updateTrackArt();
+    })();
+  </script>
+
 </body>
 </html>

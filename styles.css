@@ -295,28 +295,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 }
 .hero-bottomline span:first-child { display: inline-flex; align-items: center; gap: 8px; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); }
-.photo-feature { margin: 0 0 25px; }
-.photo-feature-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 11px; }
-.section-kicker { color: #f0f4f8; }
-.photo-feature-note { color: var(--muted-2); font-size: .68rem; font-weight: 600; }
-.photo-feature-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 11px; }
-.photo-tile {
-  position: relative;
-  display: block;
-  height: 155px;
-  overflow: hidden;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--panel-2);
-  text-decoration: none;
-}
-.photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
-.photo-tile:hover img { transform: scale(1.045); }
-.photo-tile::after { content: ""; position: absolute; inset: 20% 0 0; background: linear-gradient(0deg, rgba(3,7,12,.9), transparent); }
-.photo-tile-caption { position: absolute; z-index: 1; left: 14px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 3px; }
-.photo-tile-caption strong { color: white; font-family: "Barlow Condensed", sans-serif; font-size: 1.08rem; letter-spacing: .06em; }
-.photo-tile-caption small { color: #c2ccd8; font-size: .65rem; }
-
 /* Dashboard cards and tables */
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 17px; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -413,12 +391,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .hero-season-mark strong { font-size: 4rem; }
   .season-mark-label, .season-mark-sub { font-size: .42rem; }
   .hero-bottomline { left: 22px; right: 22px; font-size: .52rem; }
-  .photo-feature-grid { grid-template-columns: 1fr 1fr; }
-  .photo-tile-wide { grid-column: 1 / -1; }
-  .photo-tile { height: 135px; }
-  .photo-tile-wide { height: 170px; }
-  .photo-feature-note { font-size: .58rem; text-align: right; }
-  .grid-2 { grid-template-columns: 1fr; }
+.grid-2 { grid-template-columns: 1fr; }
   .card { padding: 14px; }
   .card-header { align-items: flex-start; }
   .card-header .select-control { width: 100%; }
@@ -432,12 +405,79 @@ tbody tr:last-child td { border-bottom: 0; }
   .hero-copy h2 { font-size: 3.25rem; }
   .hero-season-mark { display: none; }
   .hero-bottomline span:last-child { display: none; }
-  .photo-feature-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
-  .photo-feature-grid { gap: 8px; }
-  .photo-tile { height: 118px; }
-  .photo-tile-wide { height: 150px; }
   .kpi-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+
+/* Dynamic race-track watermark behind the selected race results */
+.race-results-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgba(15,23,35,.97), rgba(9,15,24,.97));
+}
+.race-results-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 88px 12px 18px 12px;
+  opacity: .20;
+  background-image: var(--race-track-image, none);
+  background-repeat: no-repeat;
+  background-position: center right 7%;
+  background-size: min(70%, 650px) auto;
+  filter: drop-shadow(0 0 18px rgba(29,155,240,.16));
+  transition: opacity .25s ease, background-image .25s ease;
+}
+.race-results-card > * { position: relative; }
+.race-track-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 9px;
+  padding: 2px 0 10px;
+  border-bottom: 1px solid rgba(148,163,184,.12);
+}
+.race-track-label-kicker {
+  color: #8ea0b5;
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+.race-track-label strong {
+  color: #f5f8fc;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.race-track-label-note {
+  margin-left: auto;
+  color: rgba(142,160,181,.68);
+  font-size: .57rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.race-results-card .table-wrap {
+  background: rgba(7,12,19,.48);
+  border-color: rgba(148,163,184,.18);
+  backdrop-filter: blur(1px);
+}
+.race-results-card tbody tr { background: rgba(7,12,19,.55); }
+.race-results-card tbody tr:nth-child(even) { background: rgba(18,29,43,.58); }
+.race-results-card tbody tr:hover { background: rgba(29,155,240,.17); }
+@media (max-width: 760px) {
+  .race-results-card::after {
+    inset: 112px 4px 14px;
+    background-position: center right;
+    background-size: 95% auto;
+    opacity: .13;
+  }
+  .race-track-label-note { width: 100%; margin-left: 0; }
 }
