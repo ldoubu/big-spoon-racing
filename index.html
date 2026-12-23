@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Spoon Cup Series — Season 5 (O'Reilly Circuit)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">S5</span>
+        <div>
+          <h1>Big Spoon Cup Series</h1>
+          <p class="subtitle">O'Reilly Circuit • Live Google Sheets Sync</p>
+        </div>
+      </div>
+      <div class="sync-status" id="sync-status">Connecting to Google Sheet...</div>
+    </div>
+    <nav class="nav-bar" aria-label="Primary Navigation">
+      <div class="container nav-tabs" id="nav-tabs">
+        <button class="nav-tab active" data-tab="home">Home</button>
+        <button class="nav-tab" data-tab="standings">Standings</button>
+        <button class="nav-tab" data-tab="races">Race Results</button>
+        <button class="nav-tab" data-tab="drivers">Drivers</button>
+        <button class="nav-tab" data-tab="teams">Teams</button>
+        <button class="nav-tab" data-tab="season3">Season 3</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+    <section class="hero-banner" aria-label="Big Spoon Racing Season 5">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="kicker-line"></span> BIG SPOON RACING <span class="kicker-dot">•</span> SEASON 5</div>
+        <h2>BUILT FOR THE <span>CHASE.</span></h2>
+        <p>Every lap counts. Follow the standings, track the results, and see who is climbing the leaderboard in the O'Reilly Circuit.</p>
+        <div class="hero-actions">
+          <button class="hero-button hero-button-primary" data-jump="standings">View Standings <span>↗</span></button>
+          <button class="hero-button hero-button-secondary" data-jump="races">Race Results</button>
+        </div>
+      </div>
+      <div class="hero-season-mark" aria-hidden="true">
+        <span class="season-mark-label">THE CIRCUIT</span>
+        <strong>05</strong>
+        <span class="season-mark-sub">O'REILLY SERIES</span>
+      </div>
+      <div class="hero-bottomline">
+        <span><i class="status-dot"></i> LIVE SEASON TRACKER</span>
+        <span>BIG SPOON CUP SERIES</span>
+      </div>
+    </section>
+
+    <section class="photo-feature" aria-label="NASCAR series photography">
+      <div class="photo-feature-heading">
+        <span class="section-kicker">ON TRACK</span>
+        <span class="photo-feature-note">NASCAR Xfinity / O'Reilly Series-era photography</span>
+      </div>
+      <div class="photo-feature-grid">
+        <a class="photo-tile photo-tile-wide" href="https://commons.wikimedia.org/wiki/File:Corey_Day_car,_2025_Phoenix_fall.jpg" target="_blank" rel="noopener">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/e/e2/Corey_Day_car%2C_2025_Phoenix_fall.jpg" alt="Corey Day's NASCAR Xfinity Series car at the 2025 Phoenix championship race" loading="lazy">
+          <span class="photo-tile-caption"><strong>THE NEXT GENERATION</strong><small>Corey Day • Phoenix • 2025</small></span>
+        </a>
+        <a class="photo-tile" href="https://commons.wikimedia.org/wiki/File:Daniel_Dye_car,_2025_Phoenix_fall.jpg" target="_blank" rel="noopener">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Daniel_Dye_car%2C_2025_Phoenix_fall.jpg" alt="Daniel Dye's NASCAR Xfinity Series car at the 2025 Phoenix championship race" loading="lazy">
+          <span class="photo-tile-caption"><strong>RACE DAY FOCUS</strong><small>Daniel Dye • Phoenix • 2025</small></span>
+        </a>
+        <a class="photo-tile" href="https://commons.wikimedia.org/wiki/File:Alex_Labb%C3%A9%E2%80%99s_08_NASCAR_Xfinity_Series_car_in_2023_at_Pocono.jpg" target="_blank" rel="noopener">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d8/Alex_Labb%C3%A9%E2%80%99s_08_NASCAR_Xfinity_Series_car_in_2023_at_Pocono.jpg" alt="Alex Labbé's number 08 NASCAR Xfinity Series car at Pocono" loading="lazy">
+          <span class="photo-tile-caption"><strong>AT THE LIMIT</strong><small>Alex Labbé • Pocono • 2023</small></span>
+        </a>
+      </div>
+    </section>
+
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Current Regular Season Leader</div>
+          <div class="kpi-value" id="leader-name">Loading...</div>
+          <div class="kpi-meta" id="leader-meta"></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Current Team Leader</div>
+          <div class="kpi-value" id="top-team-name">Loading...</div>
+          <div class="kpi-meta" id="top-team-meta"></div>
+          <div class="kpi-roster" id="top-team-members"></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Next Upcoming Race</div>
+          <div class="kpi-value" id="next-race-name">Loading...</div>
+          <div class="kpi-meta" id="next-race-meta"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Top 5 Current Standings</h2>
+            <button class="link-btn" data-jump="standings">All Current Standings →</button>
+          </div>
+          <div class="table-wrap">
+            <table id="home-top5-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Driver</th>
+                  <th>#</th>
+                  <th>Pts</th>
+                  <th>From Leader</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Current Team Standings</h2>
+            <button class="link-btn" data-jump="teams">All Teams →</button>
+          </div>
+          <div class="table-wrap">
+            <table id="home-teams-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Team</th>
+                  <th>Pts</th>
+                  <th>Away</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Upcoming Dates &amp; Races</h2>
+          <span class="badge">7:00 PM</span>
+        </div>
+        <div class="table-wrap">
+          <table id="home-schedule-table">
+            <thead>
+              <tr>
+                <th>Track</th>
+                <th>Date</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDINGS TAB -->
+    <section id="tab-standings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Current Standings (All 20 Drivers)</h2>
+          <span class="badge">Live Sheet</span>
+        </div>
+        <div class="table-wrap">
+          <table id="standings-20-table">
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Driver</th>
+                <th>#</th>
+                <th>Points</th>
+                <th>From Leader</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RACE RESULTS TAB -->
+    <section id="tab-races" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Race Results</h2>
+          <select id="race-select" class="select-control"></select>
+        </div>
+        <p id="race-meta-line" class="muted"></p>
+        <div class="table-wrap">
+          <table id="race-results-table">
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th>#</th>
+                <th>Stage 1 Finish</th>
+                <th>Stage 1 Points</th>
+                <th>Stage 2 Finish</th>
+                <th>Stage 2 Points</th>
+                <th>Race Finish</th>
+                <th>Race Points</th>
+                <th>Pole</th>
+                <th>Fastest Lap</th>
+                <th>Spots Gained</th>
+                <th>Best Race</th>
+                <th>Cleanest Race</th>
+                <th>Total Points</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRIVERS TAB -->
+    <section id="tab-drivers" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Select Driver</h2>
+          <select id="driver-select" class="select-control"></select>
+        </div>
+        <p class="muted" id="driver-subtitle">Live driver summary matching the Google Sheet selector (17 data points).</p>
+        <div class="stats-grid-17" id="driver-17-grid"></div>
+      </div>
+    </section>
+
+    <!-- TEAMS TAB -->
+    <section id="tab-teams" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Teams Standings</h2>
+          <span class="badge">Live Sheet</span>
+        </div>
+        <div class="table-wrap">
+          <table id="teams-full-table">
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Team</th>
+                <th>Points</th>
+                <th>Away</th>
+                <th>Team Members</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEASON 3 TAB -->
+    <section id="tab-season3" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Season 3 Archive</h2>
+          <span class="badge">Season 3</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h3>Final Playoff Standings</h3>
+            <div class="table-wrap">
+              <table id="s3-playoff-table">
+                <thead>
+                  <tr><th>Pos</th><th>Driver</th><th>#</th><th>Pts</th><th>From Leader</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>Regular Season Standings</h3>
+            <div class="table-wrap">
+              <table id="s3-reg-table">
+                <thead>
+                  <tr><th>Pos</th><th>Driver</th><th>#</th><th>Pts</th><th>From Leader</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="photo-credits">
+      <span>PHOTO CREDITS</span>
+      Corey Day and Daniel Dye photos: Nascar9919, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+      Alex Labbé photo: Nygjoe13, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+      Images link to their original Wikimedia Commons file pages. No NASCAR endorsement is implied.
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
