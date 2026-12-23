@@ -147,118 +147,76 @@
     });
   }
 
-  function parseStandings(homeRows) {
-    // The Home Page tab contains two separate standings blocks. Anchor on the
-    // explicit Regular Season Standings section title, then identify its header
-    // row. Do not require the optional points-gap column to exist.
-    const sectionIndex = (homeRows || []).findIndex(row =>
-      row.some(value => norm(value) === "regular season standings")
-    );
+  
+function parseStandings(homeRows) {
+  // The sheet has two standings blocks. Both use column B
+  // for the "Driver" heading, but the second is regular season.
+  const headerIndexes = [];
 
-    const isHeader = row => {
-      const labels = row.map(norm);
-      const has = label => labels.includes(norm(label));
-      const hasPoints = ["Total Points", "Points", "Driver Points", "Season Points"].some(has);
-      return has("Position") && has("Driver") && has("Driver Number") && hasPoints;
-    };
-
-    let headerIndex = -1;
-    if (sectionIndex >= 0) {
-      // Normally the header is immediately below the section title. Allow a
-      // few spacer/title rows in case the sheet layout changes.
-      for (let i = sectionIndex + 1; i < Math.min(homeRows.length, sectionIndex + 7); i++) {
-        if (isHeader(homeRows[i])) { headerIndex = i; break; }
-      }
+  homeRows.forEach((row, index) => {
+    if (
+      norm(row[1]) === "driver" &&
+      !textValue(row[0])
+    ) {
+      headerIndexes.push(index);
     }
+  });
 
-    // Fallback for sheets where Google Visualization omits the section title.
-    if (headerIndex < 0) {
-      const candidates = [];
-      (homeRows || []).forEach((row, index) => { if (isHeader(row)) candidates.push(index); });
-      // The regular-season table follows the playoff standings table.
-      if (candidates.length) headerIndex = candidates[candidates.length - 1];
-    }
-
-    if (headerIndex < 0) {
-      const examples = (homeRows || []).filter(row => row.some(v => /position|driver|points/i.test(String(v ?? ""))))
-        .slice(0, 5).map(row => row.map(textValue).filter(Boolean).join(" | ")).join("; ");
-      throw new Error(`Could not identify the regular-season standings header. Expected Position, Driver, Driver Number and a points column. Header-like rows received: ${examples || "none"}`);
-    }
-
-    const header = homeRows[headerIndex];
-    const map = headerMap(header);
-    const findColumn = aliases => {
-      for (const alias of aliases) {
-        const index = column(map, alias);
-        if (index !== undefined) return index;
-      }
-      return undefined;
-    };
-    const pointsIndex = findColumn(["Total Points", "Points", "Driver Points", "Season Points"]);
-    const gapIndex = findColumn(["Points From Leader", "Points Behind Leader", "Points Back", "Points Gap"]);
-    const drivers = [];
-
-    for (let index = headerIndex + 1; index < homeRows.length; index++) {
-      const row = homeRows[index];
-      const name = textValue(valueAt(row, map, "Driver"));
-      const position = toNum(valueAt(row, map, "Position"));
-      if (!name || !Number.isFinite(position) || norm(name) === "driver") {
-        if (drivers.length && row.every(value => textValue(value) === "")) break;
-        // Stop if another named section begins after the standings data.
-        if (drivers.length && row.some(value => /^(upcoming schedule|select driver)/i.test(textValue(value)))) break;
-        continue;
-      }
-      drivers.push({
-        position,
-        driver: name,
-        number: valueAt(row, map, "Driver Number"),
-        points: pointsIndex === undefined ? "" : (row[pointsIndex] ?? ""),
-        gap: gapIndex === undefined ? "" : (row[gapIndex] ?? "")
-      });
-    }
-    drivers.sort((a, b) => a.position - b.position);
-    return drivers;
+  if (!headerIndexes.length) {
+    throw new Error("Could not find the standings section in columns A-B.");
   }
 
-  function parseTeams(homeRows) {
-    const matches = findHeaderRows(homeRows, ["Team", "Team Position", "Team Points", "Points from Leading Team", "Driver", "Driver Number", "Driver Points"]);
-    if (!matches.length) return [];
-    const header = matches[0];
-    const map = headerMap(header.row);
-    const teams = [];
-    let active = null;
-    for (let index = header.index + 1; index < homeRows.length; index++) {
-      const row = homeRows[index];
-      const rawTeam = textValue(valueAt(row, map, "Team"));
-      const driver = textValue(valueAt(row, map, "Driver"));
-      if (rawTeam) {
-        const teamLabel = /^team\s/i.test(rawTeam) ? rawTeam : `Team ${rawTeam}`;
-        active = {
-          team: teamLabel,
-          position: valueAt(row, map, "Team Position"),
-          points: valueAt(row, map, "Team Points"),
-          gap: valueAt(row, map, "Points from Leading Team"),
-          members: [],
-          memberKeys: new Set()
-        };
-        teams.push(active);
-      }
-      if (active && driver) {
-        const key = driver.toLowerCase();
-        if (!active.memberKeys.has(key)) {
-          active.memberKeys.add(key);
-          active.members.push(driver);
-        }
-      }
+  // The last Driver heading is the regular-season standings.
+  const headerIndex = headerIndexes[headerIndexes.length - 1];
+  const drivers = [];
+
+  for (let index = headerIndex + 1; index < homeRows.length; index++) {
+    const row = homeRows[index] || [];
+    const position = toNum(row[0]);
+    const name = textValue(row[1]);
+
+    // Stop when the standings block ends.
+    if (!name || !Number.isFinite(position)) {
+      if (drivers.length) break;
+      continue;
     }
-    return teams.map(team => ({
-      position: team.position,
-      team: team.team,
-      points: team.points,
-      gap: team.gap,
-      members: team.members
-    })).sort((a, b) => toNum(a.position) - toNum(b.position));
+
+    drivers.push({
+      position,
+      driver: name,
+      number: row[2] ?? "",
+      points: row[3] ?? "",
+      gap: row[4] ?? ""
+    });
   }
+
+  drivers.sort((a, b) => a.position - b.position);
+  return drivers;
+}
+
+function parseTeams(homeRows) {
+  // Team standings are in columns H-K.
+  // The team data is populated on the first row of each team.
+  const teams = [];
+
+  homeRows.forEach(row => {
+    const rawTeam = textValue(row[7]);
+    const position = toNum(row[8]);
+
+    if (!rawTeam || !Number.isFinite(position)) return;
+
+    teams.push({
+      team: /^team\s/i.test(rawTeam) ? rawTeam : `Team ${rawTeam}`,
+      position,
+      points: row[9] ?? "",
+      gap: row[10] ?? "",
+      members: []
+    });
+  });
+
+  return teams.sort((a, b) => a.position - b.position);
+}
+
 
   function parseMetadata(metaRows) {
     const masterHeaders = findHeaderRows(metaRows, ["Driver", "Driver Number", "Total Points"])[0];
