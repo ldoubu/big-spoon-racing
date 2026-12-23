@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Spoon Cup Series — Season 5 (O'Reilly Circuit)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">S5</span>
+        <div>
+          <h1>Big Spoon Cup Series</h1>
+          <p class="subtitle">O'Reilly Circuit • Live Google Sheets Sync</p>
+        </div>
+      </div>
+      <div class="sync-status" id="sync-status">Connecting to Google Sheet...</div>
+    </div>
+    <nav class="nav-bar" aria-label="Primary Navigation">
+      <div class="container nav-tabs" id="nav-tabs">
+        <button class="nav-tab active" data-tab="home">Home</button>
+        <button class="nav-tab" data-tab="standings">Standings</button>
+        <button class="nav-tab" data-tab="races">Race Results</button>
+        <button class="nav-tab" data-tab="drivers">Drivers</button>
+        <button class="nav-tab" data-tab="teams">Teams</button>
+        <button class="nav-tab" data-tab="season3">Season 3</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Current Regular Season Leader</div>
+          <div class="kpi-value" id="leader-name">Loading...</div>
+          <div class="kpi-meta" id="leader-meta"></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Current Team Leader</div>
+          <div class="kpi-value" id="top-team-name">Loading...</div>
+          <div class="kpi-meta" id="top-team-meta"></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Race Start Time</div>
+          <div class="kpi-value">7:00 PM</div>
+          <div class="kpi-meta">40% Distance Standard</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Top 5 Current Standings</h2>
+            <button class="link-btn" data-jump="standings">Full Standings →</button>
+          </div>
+          <div class="table-wrap">
+            <table id="home-top5-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Driver</th>
+                  <th>#</th>
+                  <th>Pts</th>
+                  <th>Gap</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Current Team Standings</h2>
+            <button class="link-btn" data-jump="teams">All Teams →</button>
+          </div>
+          <div class="table-wrap">
+            <table id="home-teams-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Team</th>
+                  <th>Pts</th>
+                  <th>Gap</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Upcoming Dates &amp; Races</h2>
+          <span class="badge">7:00 PM</span>
+        </div>
+        <div class="table-wrap">
+          <table id="home-schedule-table">
+            <thead>
+              <tr>
+                <th>Track</th>
+                <th>Date</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDINGS TAB -->
+    <section id="tab-standings" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Regular Season Standings</h2>
+          <div class="table-wrap">
+            <table id="reg-standings-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Driver</th>
+                  <th>#</th>
+                  <th>Total Pts</th>
+                  <th>From Leader</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Playoff Point Standings</h2>
+          <div class="table-wrap">
+            <table id="playoff-standings-table">
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Driver</th>
+                  <th>#</th>
+                  <th>Total Pts</th>
+                  <th>From Leader</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RACE RESULTS TAB -->
+    <section id="tab-races" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Race Results</h2>
+          <select id="race-select" class="select-control"></select>
+        </div>
+        <p id="race-meta-line" class="muted"></p>
+        <div class="table-wrap">
+          <table id="race-results-table">
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th>#</th>
+                <th>S1</th>
+                <th>S1 Pts</th>
+                <th>S2</th>
+                <th>S2 Pts</th>
+                <th>Finish</th>
+                <th>Res Pts</th>
+                <th>Pole</th>
+                <th>Fastest Lap</th>
+                <th>Spots Gained</th>
+                <th>Best Race</th>
+                <th>Cleanest Race</th>
+                <th>Total Pts</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRIVERS TAB -->
+    <section id="tab-drivers" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Driver Profile &amp; Bonus Points</h2>
+          <select id="driver-select" class="select-control"></select>
+        </div>
+        <div class="stats-grid" id="driver-stats-grid"></div>
+        <h3>Bonus Points by Race</h3>
+        <div class="table-wrap">
+          <table id="driver-bonus-table">
+            <thead>
+              <tr>
+                <th>Race</th>
+                <th>Pole</th>
+                <th>Fastest Lap</th>
+                <th>Spots Gained</th>
+                <th>Best Race</th>
+                <th>Cleanest Race</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAMS TAB -->
+    <section id="tab-teams" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Team Standings &amp; Roster Data</h2>
+          <span class="badge" id="teams-sync-badge">Live Sheet</span>
+        </div>
+        <div class="table-wrap">
+          <table id="teams-full-table">
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Team</th>
+                <th>Points</th>
+                <th>From Leader</th>
+                <th>Drivers</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEASON 3 ARCHIVE TAB -->
+    <section id="tab-season3" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Season 3 Archive — NASCAR Oval Circuit</h2>
+          <span class="badge">Archive</span>
+        </div>
+        <p class="muted">Historical Season 3 standings preserved in a single archive tab.</p>
+        <div class="grid-2">
+          <div>
+            <h3>Final Playoff Standings</h3>
+            <div class="table-wrap">
+              <table id="s3-playoff-table">
+                <thead>
+                  <tr><th>Pos</th><th>Driver</th><th>#</th><th>Pts</th><th>Gap</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>Regular Season Results</h3>
+            <div class="table-wrap">
+              <table id="s3-reg-table">
+                <thead>
+                  <tr><th>Pos</th><th>Driver</th><th>#</th><th>Pts</th><th>Gap</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
